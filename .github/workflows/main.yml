@@ -19,10 +19,24 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: test -f build/service-worker.js
-      - name: Publish to Surge
+      - name: Upload static site
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        env:
-          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
-        run: |
-          test -n "$SURGE_TOKEN"
-          npm exec --yes --package=surge@0.59.0 -- surge ./build react-box-manager.surge.sh
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
