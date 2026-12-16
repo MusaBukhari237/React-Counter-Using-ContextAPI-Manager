@@ -1,7 +1,7 @@
 import React, { useReducer } from './node_modules/react';
 import GlobalState from './transReducer';
-import Button from './node_modules/@material-ui/core/Button';
-import AddIcon from './node_modules/@material-ui/icons/Add';
+import Button from '@mui/material/Button';
+import AddIcon from '@mui/icons-material/Add';
 
 
 
